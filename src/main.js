@@ -4,7 +4,7 @@ import { EndlessWorld } from './endless.js';
 import { Drivetrain, SPEC, TOP_GEAR, BITE_TOP, BITE_BOTTOM } from './drivetrain.js';
 import { Sound } from './audio.js';
 import { Hud, fmtTime } from './hud.js';
-import { makeCar, poseCar, addInterior, addHeadlights, setHeadlights, DRIVER } from './cars.js';
+import { makeCar, poseCar, addInterior, addHeadlights, setHeadlights, setCarEnvironment, setCarReflections, DRIVER } from './cars.js';
 import { Sky, TIMES, WEATHERS } from './sky.js';
 import { TouchControls } from './touch.js';
 
@@ -31,6 +31,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, TOUCH ? 1.5 : 2)); // phones: fewer pixels, steadier frames
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+setCarEnvironment(renderer);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.05, 2000);
@@ -73,7 +74,7 @@ function useRoad(kind) {
   spawnAt(6); camInit = false;
 }
 
-const player = { x: 0, z: 0, y: 0, yaw: 0, steer: 0, steerVel: 0, head: 0, grip: 1, pitch: 0, roll: 0, car: addHeadlights(addInterior(makeCar(0xe0730f))) };
+const player = { x: 0, z: 0, y: 0, yaw: 0, steer: 0, steerVel: 0, head: 0, grip: 1, pitch: 0, roll: 0, car: addHeadlights(addInterior(makeCar(0xe0730f, TOUCH ? 'mid' : 'hi'))) };
 scene.add(player.car.group);
 
 function spawnAt(d) {
@@ -455,6 +456,7 @@ function update(h) {
   }
 
   sky.update(h, camera);
+  setCarReflections(Math.min(1, sky.hemi.intensity / 1.15)); // paint and glass reflect less sky as it gets dark
 
   // HUD
   const c = coach(n, sinG);

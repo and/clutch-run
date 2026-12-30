@@ -9,7 +9,7 @@
 //  - The land is built in square tiles around the car; a tile is rebuilt if the road later reaches it.
 //  - Road meshes, villages and signs are built in chunks of 200 m of road.
 import * as THREE from 'three';
-import { mulberry, ROAD_HALF, roadTexture, makeSign } from './world.js';
+import { mulberry, ROAD_HALF, roadTexture, makeSign, treeGeos } from './world.js';
 
 const DS = 2;                         // metres between road samples
 const AHEAD = 1600, BEHIND = 700;     // metres of road kept in front of and behind the car
@@ -41,8 +41,7 @@ function mats() {
                gravel: new THREE.MeshStandardMaterial({ map: roadTexture(true), roughness: 0.95, metalness: 0, side: THREE.DoubleSide }) };
   MAT.walls = [0xe8d8b8, 0xd9c2a0, 0xc9d3d6, 0xe3c9b0, 0xf0e6d2, 0xbfae98].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }));
   MAT.roofs = [0x8a3b2a, 0x6d4a3a, 0x4f5a64, 0x9a5130].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
-  MAT.trunkGeo = new THREE.CylinderGeometry(0.18, 0.25, 2.2, 6); MAT.trunkGeo.translate(0, 1.1, 0);
-  MAT.crownGeo = new THREE.ConeGeometry(1.6, 4.6, 7); MAT.crownGeo.translate(0, 4.2, 0);
+  Object.assign(MAT, treeGeos());
   MAT.box = new THREE.BoxGeometry(1, 1, 1);
   MAT.roof = new THREE.ConeGeometry(0.78, 2.4, 4);
   return MAT;

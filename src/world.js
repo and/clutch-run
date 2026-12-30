@@ -232,8 +232,7 @@ export class World {
       }
     }
     // Trees
-    const trunkGeo = new THREE.CylinderGeometry(0.18, 0.25, 2.2, 6); trunkGeo.translate(0, 1.1, 0);
-    const crownGeo = new THREE.ConeGeometry(1.6, 4.6, 7); crownGeo.translate(0, 4.2, 0);
+    const { trunkGeo, crownGeo } = treeGeos();
     const MAX = 1100;
     const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 1 }), MAX);
     const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ color: 0x3f6b3a, roughness: 1 }), MAX);
@@ -285,6 +284,29 @@ export class World {
     this.scene.add(grp);
     this.addCollider(x, z, 0.3);
   }
+}
+
+// A fir tree: a tapered trunk and four tiers of branches, each tier's skirt scalloped and drooping.
+// One trunk shape and one crown shape, shared by every tree on both roads.
+export function treeGeos() {
+  const trunkGeo = new THREE.CylinderGeometry(0.1, 0.26, 3.2, 10, 1, true); trunkGeo.translate(0, 1.6, 0);
+  const pos = [], nor = [];
+  [[1.75, 2.2, 2.5], [1.4, 2.0, 3.75], [1.02, 1.8, 4.95], [0.62, 1.6, 6.0]].forEach(([r, h, y], k) => {
+    const g = new THREE.ConeGeometry(r, h, 12), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      if (p.getY(i) > -h / 2 + 0.01) continue;                       // only the skirt moves
+      const x = p.getX(i), z = p.getZ(i), rad = Math.hypot(x, z); if (rad < 0.01) continue;
+      const out = Math.round(Math.atan2(z, x) / (Math.PI / 6)) % 2 === 0; // every other point is a branch tip
+      const f = out ? 1.06 : 0.74; p.setXYZ(i, x * f, p.getY(i) - (out ? 0.22 : 0), z * f);
+    }
+    g.computeVertexNormals(); g.rotateY(k * 0.9); g.translate(0, y, 0);
+    const flat = g.toNonIndexed();
+    pos.push(...flat.attributes.position.array); nor.push(...flat.attributes.normal.array);
+  });
+  const crownGeo = new THREE.BufferGeometry();
+  crownGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  crownGeo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return { trunkGeo, crownGeo };
 }
 
 // A roadside sign with two lines of text, standing on its post at the origin

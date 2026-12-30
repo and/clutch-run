@@ -36,6 +36,7 @@ Hold the phone upright or sideways: upright, the road view sits on top with the 
 
 - `src/drivetrain.js` models the engine (torque curve, idle, stalling), the clutch and a 5-speed gearbox, with the same gear ratios as the car in [Reading the Rev Counter](https://and.github.io/cars/rev-counter/).
 - `src/world.js` builds the terrain, the road loop, the village and trees in code, so there are no model files.
+- `src/cars.js` models the cars in code too: a smooth body with wheel arches, windows and pillars, alloy wheels, lamps, mirrors and number plates. The player's car is about 60,000 triangles (20,000 on a phone) and each traffic car about 20,000.
 - `src/audio.js` synthesises the engine, tyres, crashes and gear grinds with the Web Audio API, so there are no sound files.
 - `src/endless.js` builds the endless road: road ahead, land tiles around the car, villages and signs, all cleared away behind.
 - `src/sky.js` sets the sky, sun, fog, stars and rain from the time of day and the weather.
